@@ -1,0 +1,838 @@
+/* ==========================================================================
+   Yasmin Elkafafy (@yasminelkafafy7) — Compact Crombie + Liquid Glass + Dark Mode
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap");
+
+:root {
+  /* Light Mode (Crombie Palette) */
+  --page-bg: #f7f5f1;
+  --card-glass-bg: rgba(244, 238, 228, 0.62);
+  --surface-glass-bg: rgba(255, 255, 255, 0.42);
+  --surface-glass-hover: rgba(255, 255, 255, 0.6);
+  --cta-glass-bg: rgba(255, 255, 255, 0.52);
+  --modal-bg: rgba(249, 246, 240, 0.9);
+  --media-placeholder: #ece6dc;
+
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-blur: blur(24px) saturate(180%);
+  --card-shadow: 0 18px 46px rgba(34, 28, 22, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --btn-shadow: 0 4px 14px rgba(34, 28, 22, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --btn-shadow-hover: 0 8px 22px rgba(34, 28, 22, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  --ink-primary: #111111;
+  --ink-secondary: #6b665f;
+  --ink-muted: #7c766e;
+
+  --blob-a: radial-gradient(circle, #f2d9cc 0%, rgba(242, 217, 204, 0) 72%);
+  --blob-b: radial-gradient(circle, #e8dfd0 0%, rgba(232, 223, 208, 0) 72%);
+  --blob-c: radial-gradient(circle, #efe3d8 0%, #f5ece1 45%, rgba(245, 236, 225, 0) 75%);
+  --blob-opacity: 0.78;
+
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --theme-transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+html[data-theme="dark"] {
+  --page-bg: #121212;
+  --card-glass-bg: rgba(30, 30, 30, 0.72);
+  --surface-glass-bg: rgba(42, 42, 42, 0.74);
+  --surface-glass-hover: rgba(58, 58, 58, 0.84);
+  --cta-glass-bg: rgba(48, 48, 48, 0.82);
+  --modal-bg: rgba(30, 30, 30, 0.92);
+  --media-placeholder: #262626;
+
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --card-shadow: 0 20px 52px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --btn-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --btn-shadow-hover: 0 10px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  --ink-primary: #ffffff;
+  --ink-secondary: #b0b0b0;
+  --ink-muted: #9a9a9a;
+
+  --blob-a: radial-gradient(circle, rgba(168, 128, 114, 0.28) 0%, rgba(168, 128, 114, 0) 72%);
+  --blob-b: radial-gradient(circle, rgba(118, 108, 134, 0.26) 0%, rgba(118, 108, 134, 0) 72%);
+  --blob-c: radial-gradient(circle, rgba(140, 124, 104, 0.22) 0%, rgba(18, 18, 18, 0) 74%);
+  --blob-opacity: 0.9;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  padding-right: max(14px, env(safe-area-inset-right));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  padding-left: max(14px, env(safe-area-inset-left));
+  font-family: var(--font-serif);
+  color: var(--ink-primary);
+  line-height: 1.4;
+  background-color: var(--page-bg);
+  transition: var(--theme-transition);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a,
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Ambient Background & Slow-Floating Gradient Blobs
+   ========================================================================== */
+
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background-color: var(--page-bg);
+  transition: background-color 0.3s ease;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  opacity: var(--blob-opacity);
+  will-change: transform;
+  transition: opacity 0.3s ease;
+}
+
+.blob-pink {
+  width: 340px;
+  height: 340px;
+  top: -90px;
+  left: -80px;
+  background: var(--blob-a);
+  animation: floatSlowA 22s ease-in-out infinite alternate;
+}
+
+.blob-peach {
+  width: 360px;
+  height: 360px;
+  top: 26%;
+  right: -110px;
+  background: var(--blob-b);
+  animation: floatSlowB 26s ease-in-out infinite alternate;
+}
+
+.blob-cream {
+  width: 380px;
+  height: 380px;
+  bottom: -100px;
+  left: 8%;
+  background: var(--blob-c);
+  animation: floatSlowC 28s ease-in-out infinite alternate;
+}
+
+@keyframes floatSlowA {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(38px, 32px, 0) scale(1.08); }
+}
+
+@keyframes floatSlowB {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-42px, 36px, 0) scale(1.06); }
+}
+
+@keyframes floatSlowC {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(28px, -34px, 0) scale(1.1); }
+}
+
+/* ==========================================================================
+   Compact Main Card (Fits Nicely on iPhone 16 Pro Max 440x956)
+   ========================================================================== */
+
+.page-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--card-glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 36px;
+  box-shadow: var(--card-shadow);
+  transition: var(--theme-transition);
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  color: var(--ink-primary);
+  background: var(--surface-glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--btn-shadow);
+  transition: transform 0.22s var(--ease-spring), var(--theme-transition);
+}
+
+.theme-toggle:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover {
+    transform: translate3d(0, -1px, 0);
+    background: var(--surface-glass-hover);
+  }
+}
+
+.glass-surface,
+.glass-card {
+  background: var(--surface-glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--btn-shadow);
+  transition: var(--theme-transition);
+}
+
+.glass-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  background: var(--surface-glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--btn-shadow);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  text-decoration: none;
+  transition: transform 0.25s var(--ease-spring), opacity 0.45s var(--ease-spring), var(--theme-transition);
+}
+
+.glass-pill:active,
+.social-circle:active,
+.video-card:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .glass-pill:hover,
+  .video-card:hover {
+    transform: translate3d(0, -2px, 0);
+    background: var(--surface-glass-hover);
+    box-shadow: var(--btn-shadow-hover);
+  }
+
+  .social-circle:hover {
+    transform: translate3d(0, -2px, 0);
+    opacity: 0.72;
+  }
+}
+
+/* ==========================================================================
+   Profile, Single CTA Button & Social Icons
+   ========================================================================== */
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.avatar-ring {
+  width: 88px;
+  height: 88px;
+  padding: 3px;
+  border-radius: 50%;
+  margin-bottom: 6px;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--media-placeholder);
+}
+
+.profile-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--ink-primary);
+  transition: color 0.3s ease;
+}
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-handle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  transition: color 0.3s ease;
+}
+
+.profile-bio {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  transition: color 0.3s ease;
+}
+
+.links-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.link-btn {
+  padding: 0 18px;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.btn-icon,
+.btn-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--ink-primary);
+  transition: color 0.3s ease;
+}
+
+.btn-arrow {
+  opacity: 0.55;
+}
+
+.btn-label {
+  flex: 1;
+  text-align: center;
+}
+
+.social-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.social-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-primary);
+  text-decoration: none;
+  transition: transform 0.22s var(--ease-spring), opacity 0.22s var(--ease-spring), color 0.3s ease;
+}
+
+.social-circle svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ==========================================================================
+   Sections: About Me & My Last Videos
+   ========================================================================== */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-margin-top: calc(14px + env(safe-area-inset-top));
+}
+
+.section-title {
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+  transition: color 0.3s ease;
+}
+
+.about-card {
+  width: 100%;
+  max-width: 292px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-text {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+  transition: color 0.3s ease;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Single About Me photo: same width as the video, centered, consistent size */
+.photo-single {
+  grid-template-columns: 1fr;
+  max-width: 260px;
+  margin: 0 auto;
+}
+
+.photo-single .photo-tile {
+  height: 320px;
+  border-radius: 16px;
+}
+
+.photo-single .photo-tile img {
+  object-position: center top;
+}
+
+.photo-tile {
+  margin: 0;
+  height: 86px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  background: var(--media-placeholder);
+  transition: var(--theme-transition);
+}
+
+.photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.video-card {
+  min-height: 48px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  border-radius: 14px;
+  transition: transform 0.25s var(--ease-spring), opacity 0.25s var(--ease-spring), var(--theme-transition);
+}
+
+.video-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--media-placeholder);
+}
+
+.video-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.play-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: rgba(17, 17, 17, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.22);
+}
+
+.play-circle svg {
+  width: 13px;
+  height: 13px;
+  margin-left: 2px;
+}
+
+.video-title {
+  display: block;
+  width: 100%;
+  padding: 0 2px 2px;
+  font-size: clamp(11px, 3vw, 12.5px);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-primary);
+  overflow-wrap: break-word;
+  transition: color 0.3s ease;
+}
+
+/* ==========================================================================
+   Footer & Scroll Reveal
+   ========================================================================== */
+
+.site-footer {
+  padding-top: 2px;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-muted);
+  transition: color 0.3s ease;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.48s var(--ease-spring), transform 0.48s var(--ease-spring);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
+   Video Preview Modal
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(20px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: rgba(18, 18, 18, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-spring);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+}
+
+.modal-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--modal-bg);
+  border-radius: 26px;
+  transform: translate3d(0, 16px, 0) scale(0.98);
+  transition: transform 0.3s var(--ease-spring), var(--theme-transition);
+}
+
+.modal-backdrop.is-open .modal-sheet {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  color: var(--ink-primary);
+  background: var(--surface-glass-bg);
+}
+
+.modal-media-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 1px solid var(--glass-border);
+}
+
+.modal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modal-subtitle {
+  margin: 0 48px 4px 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.modal-title {
+  margin: 0 48px 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-primary);
+}
+
+.modal-desc {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primary-cta-btn {
+  background: var(--cta-glass-bg);
+}
+
+/* ==========================================================================
+   Small Screen Guard & Reduced Motion
+   ========================================================================== */
+
+@media (max-width: 350px) {
+  .page-shell {
+    padding: 18px 14px;
+  }
+
+  .profile-name {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .blob {
+    animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .glass-pill,
+  .social-circle,
+  .video-card,
+  .theme-toggle,
+  .modal-backdrop,
+  .modal-sheet {
+    transition: none;
+  }
+}
+
+/* NEW badge + See-all button + toast (added fix) */
+.new-badge {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.new-badge-inline {
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.see-all-btn {
+  margin-top: 10px;
+  padding: 0 18px;
+  justify-content: center;
+  font-size: 15px;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translate3d(-50%, 8px, 0);
+  z-index: 60;
+  max-width: calc(100% - 40px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--surface-glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--btn-shadow);
+  color: var(--ink-primary);
+  font-size: 13px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+/* Real Instagram Reels - no stock photos */
+.reel-embed-card {
+  width: 100%;
+  max-width: 292px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.reel-embed-wrap {
+  width: 100%;
+  max-width: 260px;
+  height: 320px;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+}
+.reel-embed-card {
+  align-items: center;
+}
+.reel-embed-wrap .instagram-media {
+  width: 100% !important;
+  max-width: 400px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+}
+.reel-caption {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+#videos {
+  gap: 16px;
+}
+
+/* Small, consistent video: crop the Instagram iframe to video-only, hide the white header on top and white likes/footer at the bottom */
+.reel-embed-wrap iframe {
+  display: block;
+  width: 260px;
+  max-width: 100%;
+  height: 600px;
+  margin-top: -52px;
+  border: 0;
+  border-radius: 16px;
+  background: #000;
+}
+
+/* Footer: separate it from the last card */
+.site-footer {
+  margin-top: 4px;
+  padding-top: 4px;
+  text-align: center;
+}
